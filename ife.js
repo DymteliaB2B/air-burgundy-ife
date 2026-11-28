@@ -473,5 +473,62 @@ setInterval(() => {
   if (following && F.live && $('.pane.on')?.dataset.p === 'map') zoomToPlane(false);
 }, 1000);
 
+/* ---------------- application installable (PWA) ---------------- */
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let deferred = null;
+function installDismissed() { try { return localStorage.getItem('ab_install_x') === '1'; } catch { return false; } }
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferred = e;
+  if (!installDismissed()) { $('#installBtn').hidden = false; $('#install').hidden = false; }
+});
+if (!standalone && isIOS && !installDismissed()) {                 // Safari iOS : pas d'invite automatique
+  $('#install').hidden = false; $('#installBtn').hidden = true;
+  $('#installHint').innerHTML = 'Touchez <strong>Partager</strong> puis <strong>Sur l’écran d’accueil</strong>.';
+}
+$('#installBtn').onclick = async () => {
+  if (!deferred) return;
+  deferred.prompt(); const r = await deferred.userChoice.catch(() => null); deferred = null;
+  if (r?.outcome === 'accepted') $('#install').hidden = true;
+};
+$('#installX').onclick = () => { $('#install').hidden = true; try { localStorage.setItem('ab_install_x', '1'); } catch {} };
+addEventListener('appinstalled', () => { $('#install').hidden = true; });
+
+/* service worker : hors ligne et mises à jour */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const offer = w => {
+      toast('Nouvelle version', 'Une mise à jour de « À bord » est prête. Touchez ce message pour l’installer.');
+      $('#toast').onclick = () => { w.postMessage('skipWaiting'); $('#toast').classList.remove('on'); };
+    };
+    if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w); });
+    });
+  }).catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
+}
+addEventListener('offline', () => toast('Hors ligne', 'Le suivi reprendra automatiquement au retour du réseau.'));
+addEventListener('online', () => { if (flightNo) poll(); });
+
+/* écran maintenu allumé (carte) */
+let wake = null;
+if ('wakeLock' in navigator) {
+  $('#awake').hidden = false;
+  $('#awake').onclick = async () => {
+    try {
+      if (wake) { await wake.release(); wake = null; }
+      else wake = await navigator.wakeLock.request('screen');
+    } catch { wake = null; }
+    $('#awake').classList.toggle('on', !!wake); $('#awake').setAttribute('aria-pressed', !!wake);
+    if (wake) toast('Écran allumé', 'L’écran restera allumé tant que « À bord » est ouvert.');
+  };
+  document.addEventListener('visibilitychange', async () => {
+    if (wake && document.visibilityState === 'visible') try { wake = await navigator.wakeLock.request('screen'); } catch {}
+  });
+}
+
 const start = new URLSearchParams(location.search).get('vol');
 start ? openFlight(start, false) : showHome();

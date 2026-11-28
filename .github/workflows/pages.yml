@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/configure-pages@v6
-      - run: mkdir _site && cp -r index.html ife.css ife.js data.js config.js manifest.webmanifest icons CNAME _site/
+      - run: mkdir _site && cp -r index.html ife.css ife.js data.js config.js sw.js manifest.webmanifest icons CNAME _site/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

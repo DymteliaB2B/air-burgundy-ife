@@ -10,12 +10,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="À bord">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="ife.css?v=1">
+<link rel="stylesheet" href="ife.css?v=2">
 </head>
 <body>
 
@@ -36,6 +37,15 @@
       </div>
       <p class="find-msg" id="findMsg" role="status"></p>
     </form>
+  </div>
+  <div class="install" id="install" hidden>
+    <img src="icons/icon-192.png" alt="" width="48" height="48">
+    <div class="install-txt">
+      <b>Installer « À bord »</b>
+      <span id="installHint">Sur votre écran d'accueil, en plein écran, comme une application.</span>
+    </div>
+    <button type="button" id="installBtn">Installer</button>
+    <button type="button" class="install-x" id="installX" aria-label="Masquer">×</button>
   </div>
   <div class="home-live">
     <h2>Vols en cours <span class="dot" id="homeDot"></span></h2>
@@ -70,6 +80,9 @@
       <div class="map-tools">
         <button type="button" id="follow" class="on" aria-pressed="true" title="Suivre l'avion">
           <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+        <button type="button" id="awake" title="Garder l'écran allumé" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="1.6"/></svg>
         </button>
         <button type="button" id="whole" title="Voir tout le trajet">
           <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
@@ -157,6 +170,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="config.js?v=1"></script>
 <script src="data.js?v=1"></script>
-<script src="ife.js?v=1"></script>
+<script src="ife.js?v=2"></script>
 </body>
 </html>
