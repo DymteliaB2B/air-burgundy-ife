@@ -365,6 +365,60 @@ function renderAircraft() {
     <span class="type">${a.type ? 'Airbus ' + esc(a.type) : ''}${a.engines ? ' · ' + esc(a.engines) : ''}${a.livery ? ' · livrée ' + esc(a.livery) : ''}</span>`;
 }
 
+/* ---------------- flotte (textes : fleet-data.js, chiffres : api_fleet) ---------------- */
+const PROFILE_W = {'A340-600': 4917}, PROFILE_STD = 2950, PROFILE_MAX = 4917;
+function fleetSorted() {
+  const T = window.AB_TYPES || {};
+  return Object.values(fleet).sort((a, b) => (T[a.type]?.order ?? 9) - (T[b.type]?.order ?? 9) || (a.sort ?? 99) - (b.sort ?? 99));
+}
+function fleetHtml(list) {
+  const T = window.AB_TYPES || {};
+  let type = null, out = '';
+  for (const a of list) {
+    if (a.type !== type) {
+      type = a.type; const ti = T[type] || {title: 'Airbus ' + type, role: '', intro: '', specs: []};
+      out += `<header class="ft-head rv"><span class="ft-role">${esc(ti.role)}</span><h2>${esc(ti.title)}</h2><p>${esc(ti.intro)}</p>
+        <dl class="ft-specs">${ti.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></header>`;
+    }
+    const city = window.AB_CITY_OF(a.name), st = (window.AB_CITY || {})[city];
+    const w = ((PROFILE_W[a.type] || PROFILE_STD) / PROFILE_MAX * 100).toFixed(1);
+    const where = a.live ? `en vol · ${esc(a.live.flight_no || '')}` : a.location_airport ? `${esc(a.location_airport.icao)} · ${esc(aptCity(a.location_airport) || a.location_airport.name || '')}` : esc(a.location || '–');
+    out += `<article class="fplane">
+      <div class="fp-img rv-img"><img src="${SITE}/img/profile-${encodeURIComponent(a.reg)}.webp" alt="Profil de ${esc(a.reg)}" style="width:${w}%" loading="lazy" onerror="this.remove()"></div>
+      <span class="fp-reg rv">${esc(a.reg)}${a.live ? '<i>en vol</i>' : ''}</span>
+      <h3 class="rv" style="--d:1">${esc(a.name)}</h3>
+      <p class="fp-meta rv" style="--d:2">${esc(a.engines)} · livrée ${esc(a.livery)}</p>
+      <dl class="fp-stats rv" style="--d:2"><div><dt>Heures</dt><dd>${nf(a.hours, a.hours % 1 ? 1 : 0)}</dd></div><div><dt>Vols</dt><dd>${nf(a.flights)}</dd></div><div><dt>Position</dt><dd>${where}</dd></div></dl>
+      ${st ? `<div class="fp-story rv" style="--d:3"><span class="k">${esc(city)}, ville de baptême</span><h4>${esc(st.t)}</h4><p>${esc(st.x)}</p></div>` : ''}
+    </article>`;
+  }
+  return out;
+}
+let revealIO = null;
+function revealIn(root) {
+  const els = root.querySelectorAll('.rv, .rv-img');
+  if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+  revealIO = revealIO || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revealIO.unobserve(e.target); } }),
+    {rootMargin: '0px 0px -10% 0px', threshold: .1});
+  els.forEach(e => revealIO.observe(e));
+}
+async function renderFleet(el) {
+  if (!Object.keys(fleet).length) { el.innerHTML = '<p class="muted">Chargement de la flotte…</p>'; try { for (const a of await rpc('api_fleet')) fleet[a.reg] = a; } catch {} }
+  const list = fleetSorted();
+  el.innerHTML = list.length ? fleetHtml(list) : '<p class="muted">Flotte indisponible pour le moment.</p>';
+  revealIn(el);
+  return list;
+}
+async function openFleet() {
+  const v = $('#fleetView'); v.hidden = false; v.querySelector('.fv-body').scrollTop = 0;
+  v.classList.remove('on'); void v.offsetWidth; v.classList.add('on');
+  const list = await renderFleet($('#fleetFull'));
+  const types = new Set(list.map(a => a.type)).size;
+  $('#fvCount').textContent = `${list.length} appareils, ${types} types`;
+}
+$('#fleetOpen').onclick = openFleet;
+$('#fleetBack').onclick = () => { $('#fleetView').hidden = true; };
+
 /* ---------------- pilote (fiche publique : api_pilot_card) ---------------- */
 let pilotFor = null, pilot = null;
 const initials = n => String(n || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
@@ -431,6 +485,7 @@ $$('.seg button').forEach(b => b.onclick = () => {
   $$('.seg button').forEach(x => x.classList.toggle('on', x === b));
   $$('.seg-pane').forEach(p => p.classList.toggle('on', p.dataset.segp === b.dataset.seg));
   if (b.dataset.seg === 'quiz' && !$('#quiz').children.length) quizIntro();
+  if (b.dataset.seg === 'fleet') renderFleet($('#fleetInline'));
 });
 
 /* ---------------- anecdotes ---------------- */

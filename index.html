@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="ife.css?v=3">
+<link rel="stylesheet" href="ife.css?v=4">
 </head>
 <body>
 
@@ -51,6 +51,10 @@
     <h2>Vols en cours <span class="dot" id="homeDot"></span></h2>
     <div id="liveList" class="live-list"><p class="muted">Recherche des vols en cours…</p></div>
   </div>
+  <button type="button" class="fleet-entry" id="fleetOpen">
+    <span class="fe-txt"><span class="eyebrow">Notre flotte</span><b id="fleetEntryTitle">Une ville sur chaque avion</b><span class="fe-sub">Les avions d'AIR BURGUNDY et l'histoire de leur ville</span></span>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+  </button>
   <footer class="home-foot">
     <a href="https://airburgundyva.online">airburgundyva.online</a>
     <span>Compagnie virtuelle fictive pour la simulation de vol.</span>
@@ -150,6 +154,7 @@
         <div class="seg" role="tablist">
           <button type="button" class="on" data-seg="stories" role="tab">Anecdotes</button>
           <button type="button" data-seg="quiz" role="tab">Quiz</button>
+          <button type="button" data-seg="fleet" role="tab">Flotte</button>
         </div>
         <div class="seg-pane on" data-segp="stories">
           <p class="eyebrow"><i class="dia" aria-hidden="true"></i>La Bourgogne vue d'en haut</p>
@@ -158,6 +163,10 @@
         </div>
         <div class="seg-pane" data-segp="quiz">
           <div id="quiz" class="quiz"></div>
+        </div>
+        <div class="seg-pane" data-segp="fleet">
+          <p class="eyebrow"><i class="dia" aria-hidden="true"></i>Une ville sur chaque avion</p>
+          <div class="fleet-list" id="fleetInline"></div>
         </div>
       </div>
     </section>
@@ -186,9 +195,30 @@
   </nav>
 </section>
 
+<!-- ============ FLOTTE ============ -->
+<section id="fleetView" class="fleet-view" hidden>
+  <header class="app-top">
+    <button class="icon-btn" id="fleetBack" type="button" aria-label="Retour">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+    </button>
+    <div class="app-title"><span class="fno">BRG</span><span class="route">La flotte</span></div>
+  </header>
+  <div class="fv-body">
+    <div class="wrap">
+      <div class="fv-hero">
+        <p class="eyebrow fv-in" style="--d:0">La flotte · <span id="fvCount"></span></p>
+        <h1 class="fv-in" style="--d:1">Une ville<br><em>sur chaque avion.</em></h1>
+        <p class="fv-in" style="--d:2">Chaque appareil d'AIR BURGUNDY porte le nom d'une ville de Bourgogne.</p>
+      </div>
+      <div class="fleet-list" id="fleetFull"></div>
+    </div>
+  </div>
+</section>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="config.js?v=1"></script>
 <script src="data.js?v=1"></script>
-<script src="ife.js?v=3"></script>
+<script src="fleet-data.js?v=1"></script>
+<script src="ife.js?v=4"></script>
 </body>
 </html>
