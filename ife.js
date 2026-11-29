@@ -323,6 +323,7 @@ function render() {
   ];
   $('#grid').innerHTML = cells.map(([k, v, s]) => `<div><dt>${k}</dt><dd>${esc(v)}<small>${esc(s || '')}</small></dd></div>`).join('');
   if (!$('#aircraft').dataset.reg || $('#aircraft').dataset.reg !== F.reg) renderAircraft();
+  if (F.id != null && pilotFor !== F.id) loadPilot(F.id);
 
   // Destination
   setText('dCity', d.arrCity); setText('dApt', d.arrA ? `${d.arrA.icao}${d.arrA.name ? ' · ' + aptCity({name: d.arrA.name}) : ''}` : '');
@@ -363,6 +364,38 @@ function renderAircraft() {
     <img src="${SITE}/img/profile-${encodeURIComponent(F.reg)}.webp" alt="Profil de ${esc(F.reg)}" loading="lazy" onerror="this.remove()">
     <span class="type">${a.type ? 'Airbus ' + esc(a.type) : ''}${a.engines ? ' · ' + esc(a.engines) : ''}${a.livery ? ' · livrée ' + esc(a.livery) : ''}</span>`;
 }
+
+/* ---------------- pilote (fiche publique : api_pilot_card) ---------------- */
+let pilotFor = null, pilot = null;
+const initials = n => String(n || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+const photoHtml = (p, alt) => p.photo ? `<img src="${esc(p.photo)}" alt="${esc(alt)}" onerror="this.replaceWith(document.createTextNode('${esc(initials(p.name))}'))">` : esc(initials(p.name));
+async function loadPilot(id) {
+  pilotFor = id;
+  try { pilot = await rpc('api_pilot_card', {p_flight_id: id}); } catch { pilot = null; }
+  const b = $('#crew');
+  if (!pilot || !pilot.name) { b.hidden = true; return; }
+  $('#crewPh').innerHTML = photoHtml(pilot, '');
+  $('#crewName').textContent = `Cdt ${pilot.name}`;
+  b.hidden = false;
+}
+function openPilot() {
+  const p = pilot; if (!p) return;
+  $('#pPhoto').innerHTML = photoHtml(p, `Photo de ${p.name}`);
+  $('#pName').textContent = p.name;
+  $('#pMeta').textContent = [p.callsign, p.home_base ? `basé à ${p.home_base}` : '', p.since ? `pilote depuis ${p.since}` : ''].filter(Boolean).join(' · ');
+  $('#pStats').innerHTML = `<div><dt>Vols effectués</dt><dd>${nf(p.flights)}</dd></div><div><dt>Heures de vol</dt><dd>${nf(p.hours, p.hours % 1 ? 1 : 0)}</dd></div>`;
+  $('#pBio').innerHTML = p.bio ? p.bio.split(/\n\s*\n/).map(t => `<p>${esc(t).replace(/\n/g, '<br>')}</p>`).join('')
+    : '<p class="muted">Ce pilote n\'a pas encore rédigé sa biographie.</p>';
+  $('#pilotSheet').hidden = false;
+  requestAnimationFrame(() => $('#pilotSheet').classList.add('on'));
+}
+function closePilot() {
+  const s = $('#pilotSheet'); s.classList.remove('on');
+  setTimeout(() => { s.hidden = true; }, 220);
+}
+$('#crew').addEventListener('click', openPilot);
+$$('#pilotSheet [data-close]').forEach(el => el.addEventListener('click', closePilot));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#pilotSheet').hidden) closePilot(); });
 
 /* ---------------- météo (Open-Meteo, sans clé) ---------------- */
 const WMO = {0: 'Ciel dégagé', 1: 'Plutôt dégagé', 2: 'Partiellement nuageux', 3: 'Couvert', 45: 'Brouillard', 48: 'Brouillard givrant',

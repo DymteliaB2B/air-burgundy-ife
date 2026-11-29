@@ -137,6 +137,36 @@ button{font:inherit;color:inherit}
 .aircraft .name{font:400 26px/1.1 var(--serif);display:block}
 .aircraft .type{font-size:14px;color:var(--muted)}
 
+/* pilote */
+.crew{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:12px 14px;background:var(--card);border:0;border-left:2px solid var(--gold);
+  color:var(--pearl);text-align:left;cursor:pointer}
+.crew[hidden]{display:none}
+.crew:active{background:var(--card-2)}
+.crew svg{margin-left:auto;color:var(--gold);flex:none}
+.crew-ph,.p-photo{flex:none;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--burg);color:var(--gold-hi);font:500 15px var(--mono)}
+.crew-ph{width:44px;height:44px;border:1px solid var(--line)}
+.crew-ph img,.p-photo img{width:100%;height:100%;object-fit:cover}
+.crew-txt .k{display:block;font:500 10.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.crew-name{display:block;font:400 24px/1.1 var(--serif)}
+.sheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet-bg{position:absolute;inset:0;background:rgba(8,4,5,.7);opacity:0;transition:opacity .22s}
+.sheet-card{position:relative;width:100%;max-width:560px;max-height:86vh;overflow-y:auto;background:var(--bg-2);border-top:1px solid var(--line);
+  padding:22px 20px calc(26px + var(--safe-b));transform:translateY(100%);transition:transform .22s ease}
+.sheet.on .sheet-bg{opacity:1}
+.sheet.on .sheet-card{transform:none}
+.sheet-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;background:transparent;color:var(--muted);font-size:26px;cursor:pointer}
+.p-head{display:flex;align-items:center;gap:16px;padding-right:30px}
+.p-photo{width:92px;height:92px;border:1px solid var(--gold);font-size:26px}
+.p-head .eyebrow{margin:0 0 2px}
+.p-head h2{margin:0;font:400 36px/1 var(--serif)}
+.p-meta{display:block;margin-top:6px;font:400 12.5px var(--mono);color:var(--muted)}
+.p-stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:20px 0 18px;background:var(--line-soft)}
+.p-stats div{background:var(--card);padding:12px 14px}
+.p-stats dt{font:500 10.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.p-stats dd{margin:4px 0 0;font:500 22px var(--mono)}
+.p-bio p{margin:0 0 12px;color:#e4dbd3;font-size:16px;line-height:1.62}
+
 /* destination */
 .big{margin:0;font:400 clamp(46px,13vw,72px)/.95 var(--serif)}
 .sub{margin:8px 0 0;color:var(--muted);font-size:14px}
