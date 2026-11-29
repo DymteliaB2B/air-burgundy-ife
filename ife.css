@@ -283,3 +283,8 @@ button{font:inherit;color:inherit}
 .rv-img img{opacity:0;transform:translateX(18%);transition:opacity .9s ease,transform 1.4s cubic-bezier(.16,.8,.24,1)}
 .rv-img.in img{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.fv-in,.rv,.rv-img img,.fleet-view.on{animation:none;opacity:1;transform:none;transition:none}}
+.fp-page{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 14px;margin-top:12px;padding:14px 16px;background:var(--burg);border-left:2px solid var(--gold);text-decoration:none;color:var(--pearl)}
+.fp-page:active{background:var(--burg-hi)}
+.fp-page .k{font:500 10.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.fp-page b{grid-column:1;font:400 21px/1.15 var(--serif);font-weight:400}
+.fp-page .go{grid-column:2;grid-row:1/3;font-size:13px;color:var(--gold-hi)}

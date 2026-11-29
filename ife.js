@@ -380,7 +380,7 @@ function fleetHtml(list) {
       out += `<header class="ft-head rv"><span class="ft-role">${esc(ti.role)}</span><h2>${esc(ti.title)}</h2><p>${esc(ti.intro)}</p>
         <dl class="ft-specs">${ti.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></header>`;
     }
-    const city = window.AB_CITY_OF(a.name), st = (window.AB_CITY || {})[city];
+    const city = window.AB_CITY_OF(a.name), st = (window.AB_CITY || {})[city], pg = (window.AB_PAGES || {})[a.reg];
     const w = ((PROFILE_W[a.type] || PROFILE_STD) / PROFILE_MAX * 100).toFixed(1);
     const where = a.live ? `en vol · ${esc(a.live.flight_no || '')}` : a.location_airport ? `${esc(a.location_airport.icao)} · ${esc(aptCity(a.location_airport) || a.location_airport.name || '')}` : esc(a.location || '–');
     out += `<article class="fplane">
@@ -390,6 +390,7 @@ function fleetHtml(list) {
       <p class="fp-meta rv" style="--d:2">${esc(a.engines)} · livrée ${esc(a.livery)}</p>
       <dl class="fp-stats rv" style="--d:2"><div><dt>Heures</dt><dd>${nf(a.hours, a.hours % 1 ? 1 : 0)}</dd></div><div><dt>Vols</dt><dd>${nf(a.flights)}</dd></div><div><dt>Position</dt><dd>${where}</dd></div></dl>
       ${st ? `<div class="fp-story rv" style="--d:3"><span class="k">${esc(city)}, ville de baptême</span><h4>${esc(st.t)}</h4><p>${esc(st.x)}</p></div>` : ''}
+      ${pg ? `<a class="fp-page rv" style="--d:3" href="${esc(pg.url)}" target="_blank" rel="noopener"><span class="k">Page spéciale</span><b>${esc(pg.label)}</b><span class="go">Découvrir ›</span></a>` : ''}
     </article>`;
   }
   return out;
