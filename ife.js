@@ -366,7 +366,7 @@ function renderAircraft() {
 }
 
 /* ---------------- flotte (textes : fleet-data.js, chiffres : api_fleet) ---------------- */
-const PROFILE_W = {'A340-600': 4917}, PROFILE_STD = 2950, PROFILE_MAX = 4917;
+const PROFILE_W = {'A340-600': 4917, 'A330-900neo': 4192}, PROFILE_STD = 2950, PROFILE_MAX = 4917;
 function fleetSorted() {
   const T = window.AB_TYPES || {};
   return Object.values(fleet).sort((a, b) => (T[a.type]?.order ?? 9) - (T[b.type]?.order ?? 9) || (a.sort ?? 99) - (b.sort ?? 99));

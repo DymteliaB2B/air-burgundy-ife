@@ -2,10 +2,10 @@
    - coquille de l'application en cache (ouverture instantanée, fonctionne hors ligne) ;
    - données de vol et météo toujours lues sur le réseau (jamais de données périmées affichées comme « en direct ») ;
    - tuiles de carte gardées en cache avec une limite, pour revoir la zone survolée sans réseau. */
-const VERSION = 'abord-v5';
+const VERSION = 'abord-v6';
 const SHELL = `shell-${VERSION}`, RUNTIME = `runtime-${VERSION}`, TILES = 'tiles-v1';
 const MAX_TILES = 400;
-const CORE = ['./', 'index.html', 'ife.css?v=5', 'ife.js?v=5', 'data.js?v=1', 'fleet-data.js?v=2', 'config.js?v=1', 'manifest.webmanifest',
+const CORE = ['./', 'index.html', 'ife.css?v=5', 'ife.js?v=6', 'data.js?v=2', 'fleet-data.js?v=3', 'config.js?v=1', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 const CDN = ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'];
